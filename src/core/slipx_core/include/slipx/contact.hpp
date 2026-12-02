@@ -181,9 +181,9 @@ inline ContactGeometry rectangle_contact(const ContactBody& a,
   double min_overlap = 0.0;
   int min_axis = -1;
   for (int i = 0; i < 4; ++i) {
+    const Vec2& axis = axes[static_cast<std::size_t>(i)];
     const double overlap =
-        extent_on(ra, axes[i]) + extent_on(rb, axes[i]) -
-        std::abs(d.dot(axes[i]));
+        extent_on(ra, axis) + extent_on(rb, axis) - std::abs(d.dot(axis));
     if (overlap <= 0.0) return out;   // separated on this axis
     if (min_axis < 0 || overlap < min_overlap) {
       min_overlap = overlap;
