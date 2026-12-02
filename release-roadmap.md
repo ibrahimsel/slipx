@@ -820,7 +820,10 @@ directories and must respect the downward dependency order
   (`tools/version_check.py --expect 0.3.0` passes), CHANGELOG cut with no
   hash movement (the TSV is byte-identical to `v0.2.0`'s, re-checked under
   GCC 11, GCC 13 and Clang 18), wheel and sdist built from the tree and the
-  wheel exercised from a clean venv outside the checkout. Remaining, the
+  wheel exercised from a clean venv outside the checkout. README audited:
+  a "Try it" section with a pip path and a ROS 2 path (each run from a clean
+  environment, the ROS one offline), stale claims replaced, and every Python
+  snippet executed against the wheel; `make demo` added. Remaining, the
   user's part: TestPyPI rehearsal, tag `v0.3.0`, publish. The registry
   repository's notes (its README and CI comment said `slipx-id` arrives in
   0.4.0) now say 0.3.0, committed in a local clone for the user to push;

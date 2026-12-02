@@ -44,6 +44,11 @@ GCC 11, GCC 13 and Clang 18 for this release. A result compared against a
 `0.2.0` number is still comparable. Every Python name `0.2.0` exported still
 exists; the changes are additions.
 
+- **`make demo` runs the RViz race**, offline once built. `watch_a_race.sh`
+  now keeps ROS 2 discovery on the local machine
+  (`ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` unless already set), so on a
+  shared network the demo neither joins nor is joined by anybody else's
+  graph.
 - **Fixed: both Clang CI jobs failed to build** since contact landed. Clang
   enables `-Wsign-conversion` under `-Wconversion` and GCC does not; the SAT
   axis index is now a `size_t`. Built warning-free and tested under GCC 11,
