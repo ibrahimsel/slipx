@@ -9,7 +9,7 @@ ROS_PYTHON     ?= /usr/bin/python3
 .DEFAULT_GOAL := help
 
 .PHONY: help build test pytest check dep-lint licence-scan version-check \
-        conformance core-only demo banner figures clean
+        conformance core-only demo bridge banner figures clean
 
 help: ## List available targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | \
@@ -47,6 +47,14 @@ demo: ## Watch twenty cars race in RViz (ROS 2 Jazzy, after `make build`; works 
 	@ls src/bindings/slipx/slipx/_slipx*.so >/dev/null 2>&1 || \
 	  { echo "error: the Python extension is not built; run 'make build' first" >&2; exit 1; }
 	PYTHON=$(ROS_PYTHON) bash examples/ros/watch_a_race.sh
+
+bridge: ## One car on paddock_gp, waiting for your stack on /car_0/ (ROS 2 Jazzy; BRIDGE_ARGS adds flags)
+	@ls src/bindings/slipx/slipx/_slipx*.so >/dev/null 2>&1 || \
+	  { echo "error: the Python extension is not built; run 'make build' first" >&2; exit 1; }
+	bash -c 'source /opt/ros/$${ROS_DISTRO:-jazzy}/setup.bash && \
+	  PYTHONPATH=$(CURDIR)/src/bindings/slipx:$(CURDIR)/src/core/slipx_schema:$(CURDIR)/src/integration/slipx_ros:$$PYTHONPATH \
+	  exec $(ROS_PYTHON) -m slipx_ros.bridge --track examples/tracks/paddock_gp \
+	  --car examples/cars/reference_1_10 --out runs/bridge $(BRIDGE_ARGS)'
 
 banner: ## Re-record the README banner (needs ROS 2, rviz2, an X display and ffmpeg)
 	bash docs/assets/record_banner.sh

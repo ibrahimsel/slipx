@@ -332,6 +332,32 @@ waits for every car's command before each step, so two runs of the same race
 hash identically, and joining costs a node three lines. Topics, QoS, frames and the measured choice of transport are in
 [`docs/reference/ros-bridge.md`](https://github.com/ibrahimsel/slipx/blob/main/docs/reference/ros-bridge.md).
 
+### Connect your own stack
+
+In a checkout built as in [Try it](https://github.com/ibrahimsel/slipx#try-it),
+start one car on `paddock_gp`. It stands on the grid until a `drive` message
+arrives.
+
+```bash
+make bridge
+```
+
+In a second terminal, start your stack with simulation time on and its topics
+remapped onto the car:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+ros2 run <your_package> <your_node> --ros-args -p use_sim_time:=true \
+    -r scan:=/car_0/scan -r drive:=/car_0/drive -r odom:=/car_0/odom
+```
+
+Frames are namespaced like the topics (`car_0/base_link`,
+`car_0/laser_frame`), so a stack that hard-codes `base_link` or `laser` needs
+those set in its parameters. A stack that runs its own localiser starts the
+bridge with `make bridge BRIDGE_ARGS=--no-ground-truth`: otherwise the bridge
+also publishes the true `map` to `car_0/odom` transform, and the car jumps
+between your estimate and the truth.
+
 ## Recording a run
 
 Record once, then write. Recording does not perturb the run: the trajectory

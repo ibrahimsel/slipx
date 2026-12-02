@@ -15,6 +15,12 @@ in `conformance/reference_hashes.tsv`, it is recorded here with the reason,
 because every result anybody has previously compared against that row becomes
 incomparable.
 
+## Unreleased
+
+- **`make bridge`** starts one car on `paddock_gp` with no driver and no
+  RViz, for connecting your own stack; `BRIDGE_ARGS` passes bridge flags. The
+  README's ROS 2 section shows the remap.
+
 ## 0.3.0
 
 **The car gets a world to drive in.** This release carries the work the
