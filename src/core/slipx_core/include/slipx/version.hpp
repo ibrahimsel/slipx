@@ -15,9 +15,9 @@
 namespace slipx {
 
 inline constexpr int kVersionMajor = 0;
-inline constexpr int kVersionMinor = 2;
+inline constexpr int kVersionMinor = 3;
 inline constexpr int kVersionPatch = 0;
-inline constexpr const char* kVersion = "0.2.0";
+inline constexpr const char* kVersion = "0.3.0";
 
 // Zero major version: the public API is not yet stable, and semantic
 // versioning's guarantees begin at 1.0.0. Said here rather than only in the

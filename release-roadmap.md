@@ -1,6 +1,9 @@
 # SlipX release roadmap: 0.1.0a1 to 1.0.0
 
-Last updated: 2026-08-20. The session that started at M7.8 finished every
+Last updated: 2026-12-02. The 0.3.0 release is prepared and awaits the
+user: one combined release of M5 to M7 (decided 2026-12-02, see M5.11), with
+the Clang CI build fixed on the way. Earlier: the session that started at
+M7.8 finished every
 buildable task in M7: the leaderboard harness's tests and mutation pass
 (M7.8), the sensor rig (ADR-0047), sensors.yaml wired through schema
 0.5.0 (ADR-0048), the racing world composed in slipx_sim (ADR-0049), the
@@ -87,9 +90,9 @@ actual number is decided at each release.
 | M2 | unreleased | 0.2.0 | Drivetrain and actuators (ESC, battery, servo, differential) |
 | M3 | unreleased | 0.2.0 | `slipx.viz`, the SVG sink; regenerated figures |
 | M4 | **0.2.0** | 0.2.0 | Release: L2 complete and visible |
-| M5 | **0.3.0** | as needed | Sensors, track, ROS 2, reference stack; P1 gate |
-| M6 | **0.4.0** | +provenance | System identification and the registry; P2 gate |
-| M7 | **0.5.0** | as needed | Racing: contact, race control, events; P3 gate |
+| M5 | **0.3.0** | 0.3.0 | Sensors, track, ROS 2, reference stack; P1 gate |
+| M6 | (0.3.0) | 0.4.0 | System identification and the registry; P2 gate |
+| M7 | (0.3.0) | 0.5.0 | Racing: contact, race control, events; P3 gate |
 | M8 | **1.0.0** | independent | API freeze, gates verified, release |
 
 ---
@@ -807,6 +810,21 @@ directories and must respect the downward dependency order
   the 0.3.0, 0.4.0 and 0.5.0 releases are cut together with the user at the
   end, each from the commit that completed its milestone or as one combined
   release, to be settled then. The same decision applies to M6.10 and M7.11.
+  Settled 2026-12-02 by the user: one combined release numbered 0.3.0, the
+  next number, carrying M5, M6 and M7. Separate releases from the commits
+  that completed each milestone are not possible: the work was built
+  interleaved (M5.7's bridge landed after most of M7), so no earlier commit
+  is a coherent release of one milestone. The ladder above was a proposal and
+  shifts accordingly; M6.10 and M7.11 are struck in favour of this task.
+  Prepared 2026-12-02, awaiting the user: version bumped in the four places
+  (`tools/version_check.py --expect 0.3.0` passes), CHANGELOG cut with no
+  hash movement (the TSV is byte-identical to `v0.2.0`'s, re-checked under
+  GCC 11, GCC 13 and Clang 18), wheel and sdist built from the tree and the
+  wheel exercised from a clean venv outside the checkout. Remaining, the
+  user's part: TestPyPI rehearsal, tag `v0.3.0`, publish. The registry
+  repository's notes (its README and CI comment said `slipx-id` arrives in
+  0.4.0) now say 0.3.0, committed in a local clone for the user to push;
+  its CI switches to `pip install slipx` once 0.3.0 is on PyPI.
 
 ## M6. P2: identification and the registry
 
@@ -995,7 +1013,8 @@ because parameter sets compound and racing features do not.
   SlipX in asides; no figures, because none earned its place. Proper
   outside sources cited (Ljung; Numerical Recipes ch. 15; Oberkampf and
   Roy).
-- [ ] **M6.10** Release 0.4.0, per the release checklist.
+- [ ] ~~**M6.10** Release 0.4.0, per the release checklist.~~ Folded into
+  M5.11's combined 0.3.0 release (decided 2026-12-02).
 
 ## M7. P3: racing
 
@@ -1521,7 +1540,8 @@ computed, and the conformance script re-checked all six rows.)
 - [ ] **M7.10** P3 exit gate (external fact): one course or one competition
   runs an evaluation on SlipX.
   Done when: it has happened and can be cited.
-- [ ] **M7.11** Release 0.5.0, per the release checklist.
+- [ ] ~~**M7.11** Release 0.5.0, per the release checklist.~~ Folded into
+  M5.11's combined 0.3.0 release (decided 2026-12-02).
 
 ## M8. 1.0.0
 

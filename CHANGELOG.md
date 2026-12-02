@@ -15,11 +15,39 @@ in `conformance/reference_hashes.tsv`, it is recorded here with the reason,
 because every result anybody has previously compared against that row becomes
 incomparable.
 
-## Unreleased
+## 0.3.0
 
-No reference hash moves in this section so far. `slipx_scene` sits above the
-core and the core's numerical paths are untouched; the eighteen rows were
-re-checked, not re-measured.
+**The car gets a world to drive in.** This release carries the work the
+roadmap had planned as three (0.3.0 sensing and ROS, 0.4.0 identification,
+0.5.0 racing), cut as one because the three were built interleaved and no
+earlier commit is a coherent release of any one of them.
+
+- **A track, sensors and a racing world**: centreline tracks with surface to
+  tyre pairing, two generated tracks, 2D LiDAR with per-ray motion
+  distortion, IMU and wheel encoders, all configured from `sensors.yaml`.
+- **Racing**: car-to-car and car-to-wall contact, rollover as an event, the
+  pinned RoboRacer ruleset as race control, an MCAP race event stream and a
+  seeded leaderboard harness.
+- **Identification**: `slipx-id`, one command from rosbag2 recordings to a
+  fitted car directory with confidence intervals and a validation report.
+- **A ROS 2 bridge** (`slipx_ros`, Jazzy): F1TENTH topics per car, TF, map,
+  lockstep racing. It runs from a source checkout with ROS sourced and is
+  not part of the wheel.
+- **Schemas 0.3.0 to 0.5.0**: track manifests, the registry's provenance
+  block, and a sensor file that is actually consumed.
+- **The L2 step is 2.6 times faster** and computes exactly what it did
+  before.
+
+**No reference hash moves.** `conformance/reference_hashes.tsv` is byte for
+byte the file `0.2.0` shipped, and all eighteen rows were re-checked under
+GCC 11, GCC 13 and Clang 18 for this release. A result compared against a
+`0.2.0` number is still comparable. Every Python name `0.2.0` exported still
+exists; the changes are additions.
+
+- **Fixed: both Clang CI jobs failed to build** since contact landed. Clang
+  enables `-Wsign-conversion` under `-Wconversion` and GCC does not; the SAT
+  axis index is now a `size_t`. Built warning-free and tested under GCC 11,
+  13, 14 and 15 and Clang 18 and 21.
 
 - **The README banner is the demo race, recorded.**
   `docs/assets/record_banner.sh` runs the bridge, the driver and RViz
