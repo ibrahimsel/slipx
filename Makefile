@@ -3,11 +3,13 @@
 BUILD_DIR      ?= build
 CORE_BUILD_DIR ?= build-core
 PYTHON         ?= python3
+# ROS 2 Jazzy's binary packages are built for the system interpreter.
+ROS_PYTHON     ?= /usr/bin/python3
 
 .DEFAULT_GOAL := help
 
 .PHONY: help build test pytest check dep-lint licence-scan version-check \
-        conformance core-only banner figures clean
+        conformance core-only demo banner figures clean
 
 help: ## List available targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | \
@@ -40,6 +42,11 @@ conformance: build ## Trajectory hashes against the reference rows for this buil
 core-only: ## The core must configure and build alone
 	cmake -S . -B $(CORE_BUILD_DIR) -DSLIPX_CORE_ONLY=ON
 	cmake --build $(CORE_BUILD_DIR) -j
+
+demo: ## Watch twenty cars race in RViz (ROS 2 Jazzy, after `make build`; works offline)
+	@ls src/bindings/slipx/slipx/_slipx*.so >/dev/null 2>&1 || \
+	  { echo "error: the Python extension is not built; run 'make build' first" >&2; exit 1; }
+	PYTHON=$(ROS_PYTHON) bash examples/ros/watch_a_race.sh
 
 banner: ## Re-record the README banner (needs ROS 2, rviz2, an X display and ffmpeg)
 	bash docs/assets/record_banner.sh
