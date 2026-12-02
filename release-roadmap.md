@@ -1,8 +1,8 @@
 # SlipX release roadmap: 0.1.0a1 to 1.0.0
 
-Last updated: 2026-12-02. The 0.3.0 release is prepared and awaits the
-user: one combined release of M5 to M7 (decided 2026-12-02, see M5.11), with
-the Clang CI build fixed on the way. Earlier: the session that started at
+Last updated: 2026-12-02. 0.3.0 is on PyPI: one combined release of M5 to
+M7 (decided 2026-12-02, see M5.11), with the Clang CI build and the macOS
+wheel builds fixed on the way. Earlier: the session that started at
 M7.8 finished every
 buildable task in M7: the leaderboard harness's tests and mutation pass
 (M7.8), the sensor rig (ADR-0047), sensors.yaml wired through schema
@@ -803,7 +803,7 @@ directories and must respect the downward dependency order
   tuning change made in sim held on their car. Track the outreach as work:
   identify teams, offer support, collect the report.
   Done when: the report exists and can be cited.
-- [ ] **M5.11** Release 0.3.0, following the M4 release checklist (docs set,
+- [x] **M5.11** Release 0.3.0, following the M4 release checklist (docs set,
   README audit, version bump, TestPyPI rehearsal, tag, publish).
   Done when: published and installable.
   Decided 2026-08-19 by the user: feature work through M7 lands first, and
@@ -816,18 +816,23 @@ directories and must respect the downward dependency order
   interleaved (M5.7's bridge landed after most of M7), so no earlier commit
   is a coherent release of one milestone. The ladder above was a proposal and
   shifts accordingly; M6.10 and M7.11 are struck in favour of this task.
-  Prepared 2026-12-02, awaiting the user: version bumped in the four places
+  Prepared 2026-12-02: version bumped in the four places
   (`tools/version_check.py --expect 0.3.0` passes), CHANGELOG cut with no
   hash movement (the TSV is byte-identical to `v0.2.0`'s, re-checked under
   GCC 11, GCC 13 and Clang 18), wheel and sdist built from the tree and the
   wheel exercised from a clean venv outside the checkout. README audited:
   a "Try it" section with a pip path and a ROS 2 path (each run from a clean
   environment, the ROS one offline), stale claims replaced, and every Python
-  snippet executed against the wheel; `make demo` added. Remaining, the
-  user's part: TestPyPI rehearsal, tag `v0.3.0`, publish. The registry
-  repository's notes (its README and CI comment said `slipx-id` arrives in
-  0.4.0) now say 0.3.0, committed in a local clone for the user to push;
-  its CI switches to `pip install slipx` once 0.3.0 is on PyPI.
+  snippet executed against the wheel; `make demo` added.
+  Released 2026-12-02. The first TestPyPI build found two macOS breakages
+  no other CI job covers: the leaderboard harness's `std::filesystem` is
+  unavailable below macOS 10.15 (it is now built only with the tests, so the
+  x86_64 wheels keep their 10.9 floor), and GitHub no longer runs the
+  `macos-14` image (arm64 wheels now build on `macos-15`, still targeting
+  11.0). TestPyPI rehearsal from a clean venv printed `0d8f69a1e3b58038`;
+  tag `v0.3.0` on `71130fb`; 26 files on PyPI, installed and re-checked from
+  a clean venv. The registry's notes say 0.3.0 and its CI installs
+  `slipx>=0.3.0` from PyPI.
 
 ## M6. P2: identification and the registry
 
