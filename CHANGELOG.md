@@ -53,6 +53,10 @@ exists; the changes are additions.
   enables `-Wsign-conversion` under `-Wconversion` and GCC does not; the SAT
   axis index is now a `size_t`. Built warning-free and tested under GCC 11,
   13, 14 and 15 and Clang 18 and 21.
+- **Fixed: the macOS x86_64 wheels failed to build.** The leaderboard harness
+  uses `std::filesystem`, which needs macOS 10.15, and the x86_64 wheels
+  support 10.9. Nothing installs the harness and only a test runs it, so it is
+  now built only with the tests; the wheels keep their 10.9 floor.
 
 - **The README banner is the demo race, recorded.**
   `docs/assets/record_banner.sh` runs the bridge, the driver and RViz

@@ -52,16 +52,18 @@ target_compile_definitions(slipx_race_demo PRIVATE
 slipx_apply_determinism_flags(slipx_race_demo)
 install(TARGETS slipx_race_demo EXPORT slipxTargets)
 
-# The CI leaderboard harness: a seeded round-robin whose standings are
-# computed from the event streams read back from disk, so a batch is
-# reproducible from its manifest and seeds alone.
-add_executable(slipx_leaderboard tools/leaderboard_main.cpp)
-target_link_libraries(slipx_leaderboard PRIVATE slipx::race)
-target_compile_definitions(slipx_leaderboard PRIVATE
-  SLIPX_EXAMPLE_TRACK_DIR="${CMAKE_SOURCE_DIR}/examples/tracks/paddock_stadium")
-slipx_apply_determinism_flags(slipx_leaderboard)
-
 if(SLIPX_BUILD_TESTS AND BUILD_TESTING)
+  # The CI leaderboard harness: a seeded round-robin whose standings are
+  # computed from the event streams read back from disk, so a batch is
+  # reproducible from its manifest and seeds alone. It is built only with the
+  # tests: nothing installs it, and its std::filesystem needs macOS 10.15,
+  # above the 10.9 the x86_64 wheels support.
+  add_executable(slipx_leaderboard tools/leaderboard_main.cpp)
+  target_link_libraries(slipx_leaderboard PRIVATE slipx::race)
+  target_compile_definitions(slipx_leaderboard PRIVATE
+    SLIPX_EXAMPLE_TRACK_DIR="${CMAKE_SOURCE_DIR}/examples/tracks/paddock_stadium")
+  slipx_apply_determinism_flags(slipx_leaderboard)
+
   add_subdirectory(tests)
   # The harness end to end, the way CI would run it (mirrors Benchmarks.Run).
   add_test(NAME Leaderboard.Run
