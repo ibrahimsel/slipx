@@ -57,6 +57,9 @@ exists; the changes are additions.
   uses `std::filesystem`, which needs macOS 10.15, and the x86_64 wheels
   support 10.9. Nothing installs the harness and only a test runs it, so it is
   now built only with the tests; the wheels keep their 10.9 floor.
+- **Fixed: the macOS arm64 wheels were never built** because GitHub stopped
+  supporting the `macos-14` runner. They are built on `macos-15` and still
+  target macOS 11.0.
 
 - **The README banner is the demo race, recorded.**
   `docs/assets/record_banner.sh` runs the bridge, the driver and RViz

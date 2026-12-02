@@ -161,7 +161,11 @@ jobs:
           # architecture goes away entirely in August 2027, at which point this
           # row is deleted rather than repointed.
           - { os: macos-15-intel,    name: "macOS x86_64" }
-          - { os: macos-14,          name: "macOS arm64" }
+          # macos-15, not macos-14: GitHub stopped supporting the macOS 14
+          # image, and its label now cancels the job before it starts. The
+          # wheels still target macOS 11.0, cibuildwheel's arm64 default,
+          # whichever image builds them.
+          - { os: macos-15,          name: "macOS arm64" }
           - { os: windows-latest,    name: "Windows AMD64" }
     steps:
       - uses: actions/checkout@v4
