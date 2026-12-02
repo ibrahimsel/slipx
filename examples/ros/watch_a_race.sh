@@ -30,6 +30,12 @@ else
 fi
 
 source "/opt/ros/${ROS_DISTRO:-jazzy}/setup.bash"
+
+# Everything here runs on one machine, so discovery stays on it. On a shared
+# network every other ROS 2 machine on domain 0 would otherwise join this
+# graph, and this graph theirs. Set ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET to
+# watch from another machine.
+export ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE:-LOCALHOST}
 export PYTHONPATH="$REPO/src/bindings/slipx:$REPO/src/core/slipx_schema:$REPO/src/integration/slipx_ros:$PYTHONPATH"
 
 # Refuse early with the reason named, rather than half-starting: the usual

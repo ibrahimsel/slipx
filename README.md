@@ -20,12 +20,41 @@ instead of asking you to move into one. Every tyre parameter it asks for is
 identifiable from a manoeuvre you can drive in a car park with the sensors
 already bolted to a competition car.
 
+## Try it
+
+**Without ROS.** Drive the reference car through a slalom and draw the run as
+an animated SVG: the path, tyre forces, wheel loads, slip and battery.
+
+```bash
+pip install slipx
+curl -fsSLO https://raw.githubusercontent.com/ibrahimsel/slipx/main/examples/03_record_a_run.py \
+    && python3 03_record_a_run.py
+```
+
+Open `slalom.svg` in a browser. Beside it, `slalom_l0.svg` is the same
+manoeuvre on the kinematic tier, where the panels a kinematic car cannot fill
+are missing rather than flat at zero.
+
+**With ROS 2 Jazzy.** Twenty cars race the `paddock_gp` circuit in RViz, as in
+the banner above. On Ubuntu 24.04 with the
+[ROS 2 apt repository](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)
+set up:
+
+```bash
+sudo apt install ros-jazzy-desktop ros-jazzy-ackermann-msgs python3-yaml \
+    python3-jsonschema python3-pybind11 python3-dev cmake g++ git make
+git clone https://github.com/ibrahimsel/slipx && cd slipx && make build
+make demo
+```
+
+Once built, `make demo` needs no network, and ROS 2 discovery stays on the
+local machine. Closing RViz stops the race. The bridge runs from a source
+checkout and is not part of the wheel.
+
 > **Alpha.** The API is not stable before `1.0.0`, and a minor bump may break
-> it. This page describes the current source tree: the track, sensor and
-> orchestrator sections below are ahead of the published wheel, which is
-> `0.2.0`. The parameter sets shipped here are labelled `provisional`: they are
-> plausible for the class and have not been fitted to a vehicle. Every loader
-> and every example prints that label.
+> it. This page describes `0.3.0`. The parameter sets shipped here are
+> labelled `provisional`: they are plausible for the class and have not been
+> fitted to a vehicle. Every loader and every example prints that label.
 
 ## Install
 
@@ -129,7 +158,7 @@ your_car/
   car.yaml          identity, geometry, mass, which tyres each axle runs
   dynamics.yaml     drivetrain, ESC, battery, steering servo
   limits.yaml       travel and command bounds
-  sensors.yaml      sensor placement
+  sensors.yaml      sensors, their rates, latencies and error models
   provenance.yaml   where every number came from
   tyres/
     sponge_carpet.yaml    one (compound, surface) pair
@@ -140,8 +169,9 @@ error naming the field and where the number should come from, so a missing
 value is never quietly replaced by a plausible one.
 
 `car.yaml` may also point at a URDF or xacro owning frames, link geometry and
-sensor mounts. It is optional today and becomes load-bearing once a TF tree is
-needed.
+sensor mounts. It is optional and nothing reads it yet: the ROS bridge's TF
+tree mounts every sensor at the vehicle origin, which is where the sensor
+models cast from.
 
 ## The tyre model
 
@@ -163,6 +193,11 @@ slip. Every parameter earns its place by being identifiable:
 
 Full Pacejka is not the goal. A parameter nobody can identify is worse than one
 that does not exist, because it gets guessed and then trusted.
+
+`slipx-id`, installed with the wheel, fits these from rosbag2 recordings of
+[the manoeuvres](https://github.com/ibrahimsel/slipx/tree/main/docs/identification)
+and writes a car directory with confidence intervals and a validation report.
+It needs no ROS on the analysis machine.
 
 Tyres are referenced as a `(compound, surface)` pair rather than embedded in the
 car file. The same chassis on carpet and on polished concrete is two different
@@ -209,8 +244,9 @@ tracks ship, each labelled as generated with no real-world counterpart:
 
 ## Sensors
 
-`slipx_sense` is the C++ sensor layer. It is not yet exposed through the Python
-bindings.
+`slipx_sense` is the C++ sensor layer. In Python, `slipx.sensors_for(car)`
+builds a car's suite from its `sensors.yaml`, and `slipx.SensorRig` runs it
+against a simulation without changing a bit of the trajectory.
 
 **2D LiDAR.** Every ray is individually timestamped and cast from the emitter
 pose interpolated at that ray's own timestamp, so motion distortion emerges from
@@ -278,6 +314,24 @@ direction that matters: it sleeps when it is ahead and does not catch up when it
 is behind, since catching up would mean stepping faster than real time. Full
 simulation state snapshots and restores bit-identically in deterministic mode.
 
+Cars that declare a footprint collide with each other and with walls
+through one planar impulse with restitution and Coulomb friction: plausible
+and deterministic, not fitted to data. In C++, `slipx_race` referees time
+trials, the obstacle test and head-to-head matches under a pinned revision of
+the RoboRacer rules, and writes every ruling to an MCAP event stream a
+leaderboard can be computed from.
+
+## ROS 2
+
+`slipx_ros` puts any number of cars on a ROS 2 Jazzy graph under the topic
+names an F1TENTH stack already uses: per car under `/car_N/`, `drive` in and
+`scan`, `imu`, `odom` and `ground_truth/odom` out, plus `/clock`, a REP 105 TF
+tree and the track as `/map`. `odom` is the wheel encoders' own dead
+reckoning, so it drifts by exactly the slip. In lockstep mode the simulator
+waits for every car's command before each step, so two runs of the same race
+hash identically, and joining costs a node three lines. Topics, QoS, frames and the measured choice of transport are in
+[`docs/reference/ros-bridge.md`](https://github.com/ibrahimsel/slipx/blob/main/docs/reference/ros-bridge.md).
+
 ## Recording a run
 
 Record once, then write. Recording does not perturb the run: the trajectory
@@ -337,17 +391,17 @@ segments.
 
 | Case | Measured | P1 target |
 |---|---|---|
-| L2 single-agent step | 1.92 us | under 5 us |
-| 1 agent, L2 and 2D LiDAR, headless | 179x real time | over 100x |
-| 20 agents, L2 and 2D LiDAR, headless | 8.4x real time | over 10x, missed |
+| L2 single-agent step | 2.01 us | under 5 us |
+| 1 agent, L2 and 2D LiDAR, headless | 163x real time | over 100x |
+| 20 agents, L2 and 2D LiDAR, headless | 7.3x real time | over 7x (was 10x) |
 
 No number here should be compared against a number from a different machine.
 The benchmark is a plain executable with no benchmark-library dependency, run by
 CTest so a change that makes the simulator an order of magnitude slower fails
-the build. The twenty-agent target is the one still missed, by 24 per cent, and
-the arithmetic saying why is in
+the build. The twenty-agent target was lowered from 10x after the last
+candidate for reaching it was built and measured;
 [`docs/reference/performance.md`](https://github.com/ibrahimsel/slipx/blob/main/docs/reference/performance.md)
-along with the before-and-after for each figure.
+has the arithmetic and the before-and-after for each figure.
 
 The integrator has no threads in it by design, and the orchestrator steps agents
 in a fixed order for the same reason. The figures above are per core: a machine
@@ -404,10 +458,12 @@ Dependencies point downward only, and `tools/dep_lint.py` fails the build if
 that stops being true.
 
 ```
-slipx_registry   community parameter sets (data only, no code)          planned
-slipx_id         system identification: manoeuvres, fitting, reports    planned
-slipx_ros        ROS 2 wrapper: topics, TF, /clock, rosbag, launch      planned
+slipx_registry   community parameter sets, own repository, none yet     available
+slipx_id         system identification: rosbag2 to a fitted car         available
+slipx_ros        ROS 2 bridge: F1TENTH topics, TF, /clock, lockstep     source only
+slipx_c          C API                                                  planned
 slipx            Python package: bindings, car loader, run sinks        available
+slipx_race       race control on the pinned RoboRacer rules             available
 slipx_sim        orchestrator: N agents, fixed step, lockstep, replay   available
 slipx_scene      track loading, projection, laps, limits, walls         available
 slipx_sense      2D LiDAR, IMU, wheel encoders                          available
@@ -416,9 +472,10 @@ slipx_core       vehicle dynamics. The C++ standard library, nothing
                  else.                                                  available
 ```
 
-`slipx_scene` and `slipx_sense` are siblings and neither includes the other. The
-directories for the planned pieces exist and are empty; nothing there
-half-works.
+`slipx_scene` and `slipx_sense` are siblings and neither includes the other.
+`slipx_c` is planned and its directory is empty; nothing there half-works. The
+registry's data lives in
+[its own repository](https://github.com/ibrahimsel/slipx_registry).
 
 `slipx_core` and `slipx_schema` are versioned independently, because a schema
 addition the core never sees should not force a core release, and a core change
